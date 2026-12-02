@@ -2,6 +2,14 @@
 
 public static class HelperMethods
 {
+
+    public static string ReadSingleLine(string inputName) => File.ReadAllText($"inputs/{inputName}").Trim();
+
+    public static string[] GetRows(string inputName) => File.ReadAllLines($"inputs/{inputName}");
+
+    public static string[][] GetColumns(string inputName) => File.ReadAllLines($"inputs/{inputName}")
+        .Select(x => x.Split(" ", StringSplitOptions.RemoveEmptyEntries)).ToArray();
+
     public static char[][] Transpose(this char[][] original)
     {
         var transposed = new List<char[]>();

@@ -15,7 +15,7 @@
 
         [TestCase("Puzzle1/sample.txt", 193050)]
 
-        [TestCase("Puzzle1/input.txt", 5899)]
+        [TestCase("Puzzle1/input.txt", 449414595)]
         public void PartB(string inputName, int answer)
         {
             var result = Puzzle.PartTwo(inputName);
