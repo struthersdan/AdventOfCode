@@ -7,22 +7,28 @@
 
         public static long PartOne(string inputName)
         {
-             long total = 0;
-
-            var dict = BuildDictionary();
-            var input = GetColumns(inputName)[0][0].ToCharArray();
-
-            var init = 'r';
-
-            foreach (var range in input)
-            {
-                total += dict[(init, range)];
-                init = range;
-            }
-            return  total;
+            var colors = GetColumns(inputName)[0][0].ToCharArray();
+            return TravelColors(colors);
         }
 
-        private static Dictionary<(char, char), int> BuildDictionary()
+        private static long TravelColors(char[] colors)
+        {
+            var colorDistances = BuildDictionary();
+
+            var currentColor = 'r';
+
+
+            long total = 0;
+            foreach (var color in colors)
+            {
+                total += colorDistances[(currentColor, color)];
+                currentColor = color;
+            }
+
+            return total;
+        }
+
+        private static Dictionary<(char, char), int>  BuildDictionary()
         {
             char[] chars = ['r', 'o', 'y', 'g', 'b', 'v'];
             var dict = new Dictionary<(char, char), int>();
@@ -54,24 +60,16 @@
 
         public static long PartTwo(string inputName)
         {
-            long total = 0;
 
-            var dict = BuildDictionary();
-            var input = GetColumns(inputName)[0][0].ToCharArray();
+            
+            var colors = GetColumns(inputName)[0][0].ToCharArray();
 
-            input = RearrangeInput(input.ToList());
+            colors = OrderFurthestFirst(colors.ToList());
 
-            var init = 'r';
-
-            foreach (var range in input)
-            {
-                total += dict[(init, range)];
-                init = range;
-            }
-            return  total;
+            return TravelColors(colors);
         }
 
-        private static char[] RearrangeInput(List<char> input)
+        private static char[] OrderFurthestFirst(List<char> input)
         {
             return input.OrderByDescending(x => x == 'r')
                 .ThenByDescending(x => x == 'v')
