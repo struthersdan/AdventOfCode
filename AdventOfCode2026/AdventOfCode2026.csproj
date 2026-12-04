@@ -32,6 +32,9 @@
     <None Update="inputs\Puzzle3\sample2.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="inputs\Puzzle4\sample2.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="inputs\Puzzlee12\input.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
