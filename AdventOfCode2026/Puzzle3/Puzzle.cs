@@ -8,25 +8,14 @@ public static class Puzzle
 
         long squareCount = 0;
 
-        for (int i = 0; i < grid.Length - 1; i++)
+        for (int y = 0; y < grid.Length - 1; y++)
         {
-            var row = grid[i];
-            for (int j = 0; j < row.Length - 1; j++)
+            var row = grid[y];
+            for (int x = 0; x < row.Length - 1; x++)
             {
-                var topLeft = row[j];
+                var topLeft = row[x];
                 if (topLeft != '#') continue;
-                for (int k = j + 1; k < row.Length; k++)
-                {
-                    var topRight = row[k];
-                    if (topRight != '#') continue;
-                    var bottom = i + k - j;
-                    if (bottom >= grid.Length) continue;
-                    var bottomLeft = grid[i + k - j][j];
-                    if (bottomLeft != '#') continue;
-                    var bottomRight = grid[i + k - j][k];
-                    if (bottomRight != '#') continue;
-                    squareCount++;
-                }
+                squareCount += CheckStraightCorners(grid, y, x);
             }
         }
 
@@ -46,12 +35,30 @@ public static class Puzzle
             {
                 var topLeft = row[x];
                 if (topLeft != '#') continue;
-                squareCount += CheckStraightCorners(grid, y, x);
-                squareCount += CheckRotatedCorners(grid, y, x);
+                squareCount += CheckAllCorners(grid, y, x);
             }
         }
 
         return squareCount;
+    }
+
+
+   
+
+    private static HashSet<Coordinate> FindPoints(char[][] grid)
+    {
+        var points = new HashSet<Coordinate>();
+        for (int y = 0; y < grid.Length; y++)
+        {
+            var row = grid[y];
+            for (int x = 0; x < row.Length; x++)
+            {
+                if (row[x] == '#') points.Add(new Coordinate(y, x));
+
+            }
+        }
+
+        return points;
     }
 
     private static long CheckStraightCorners(char[][] grid, int y, int x)
@@ -74,10 +81,10 @@ public static class Puzzle
         return squareCount;
     }
 
-    private static long CheckRotatedCorners(char[][] grid, int y, int x)
+    private static long CheckAllCorners(char[][] grid, int y, int x)
     {
         long squareCount = 0;
-        for (int y1 = y + 1; y1 < grid.Length; y1++)
+        for (int y1 = y; y1 < grid.Length; y1++)
         {
             var nextRow = grid[y1];
             for (int x1 = x + 1; x1 < nextRow.Length; x1++)
@@ -103,21 +110,75 @@ public static class Puzzle
         return squareCount;
     }
 
-    private static void PrintFoundSquare(char[][] grid, int y, int x, Coordinate topRightCoordinates,
+    public static long PartTwoFast(string inputName)
+    {
+        var grid = HelperMethods.GetCharArray(inputName);
+
+        var points = FindPoints(grid);
+        
+
+        long squareCount = 0;
+
+        foreach (var point1 in points)
+        {
+            foreach (var point2 in points)
+            {
+                if( point2.y <= point1.y || point2.x < point1.x) continue;
+
+                var xDist = point2.x - point1.x;
+                var yDist = point2.y - point1.y;
+                if(!points.Contains(new Coordinate(point2.y + xDist, point2.x - yDist))) continue;
+                if (!points.Contains(new Coordinate(point1.y + xDist, point1.x - yDist))) continue;
+                squareCount++;
+            }
+        }
+
+        return squareCount;
+    }
+
+    public static long PartOneFast(string inputName)
+    {
+        var grid = HelperMethods.GetCharArray(inputName);
+
+        var points = FindPoints(grid);
+        
+
+        long squareCount = 0;
+
+        foreach (var point1 in points)
+        {
+            foreach (var point2 in points)
+            {
+                if(point2 == point1) continue;
+                if( point2.y != point1.y || point2.x < point1.x) continue;
+
+                var xDist = point2.x - point1.x;
+                if(!points.Contains(point2 with {y = point2.y + xDist})) continue;
+                if (!points.Contains(point1 with {y = point1.y + xDist})) continue;
+                squareCount++;
+            }
+        }
+
+        return squareCount;
+    }
+
+    private static void PrintFoundSquare(char[][] grid, Coordinate topLeftCoordinates, Coordinate topRightCoordinates,
         Coordinate bottomLeftCoordinates, Coordinate bottomRightCoordinates)
     {
-        grid[y][x] = '@';
+        grid[topLeftCoordinates.y][topLeftCoordinates.x] = '@';
         grid[topRightCoordinates.y][topRightCoordinates.x] = '@';
         grid[bottomLeftCoordinates.y][bottomLeftCoordinates.x] = '@';
         grid[bottomRightCoordinates.y][bottomRightCoordinates.x] = '@';
         grid.PrintGrid();
         Console.WriteLine();
-        grid[y][x] = '#';
+        grid[topLeftCoordinates.y][topLeftCoordinates.x] = '#';
         grid[topRightCoordinates.y][topRightCoordinates.x] = '#';
         grid[bottomLeftCoordinates.y][bottomLeftCoordinates.x] = '#';
         grid[bottomRightCoordinates.y][bottomRightCoordinates.x] = '#';
     }
 
-    public record Coordinate(int y, int x);
+    private record struct Coordinate(int y, int x)
+    {
+    }
 
 }
