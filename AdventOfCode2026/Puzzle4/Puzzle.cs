@@ -68,7 +68,7 @@ public static class Puzzle
     {
         for (int i = 0; i < instructions.Length; i++)
         {
-            if (!(row[i] == '?' || row[i] == instructions[i])) return false;
+            if (!(row[i] == '?' || instructions[i] == '?' || row[i] == instructions[i])) return false;
            
         }
         return true;
@@ -91,9 +91,47 @@ public static class Puzzle
 
         var row = HelperMethods.GetRows(inputName).Aggregate((a, b) => $"{a}{b}");
 
-        instructionCount += GetShortestInstruction(row);
+        instructionCount += GetShortestInstructionPart2(row);
 
         return instructionCount;
+    }
+
+    private static long GetShortestInstructionPart2(string row)
+    {
+        
+        for (int i = 1; i < row.Length; i++)
+        {
+            var isRightLength = true;
+            var chunks = row.Chunk(i).ToArray();
+            var initialChunk = chunks[0];
+            for (int j = 1; j < chunks.Length; j++)
+            {
+                var curr = chunks[j];
+                if (!curr.RowContains(initialChunk))
+                {
+
+                    isRightLength = false;
+                    break;
+                }
+            }
+
+            if (isRightLength) return i;
+        }
+
+        return -1;
+    }
+
+    public static bool RowContains(this char[] row, char[] instructions)
+    {
+        var a = row.Length >= instructions.Length ? row : instructions;
+        var b = row.Length < instructions.Length ? row : instructions;
+
+
+        for (int i = 0; i < b.Length; i++)
+        {
+            if (!(a[i] == '?' || b[i] == '?' || a[i] == b[i])) return false;
+        }
+        return true;
     }
 
 }
