@@ -10,6 +10,8 @@ public static class HelperMethods
     public static string[][] GetColumns(string inputName) => File.ReadAllLines($"inputs/{inputName}")
         .Select(x => x.Split(" ", StringSplitOptions.RemoveEmptyEntries)).ToArray();
 
+    public static char[][] GetCharArray(string inputName) =>  HelperMethods.GetColumns(inputName).Select(x=> x[0].ToCharArray()).ToArray();
+
     public static char[][] Transpose(this char[][] original)
     {
         var transposed = new List<char[]>();
@@ -45,11 +47,11 @@ public static class HelperMethods
         return i >= 0 && i < input.Length && j >= 0 && j < input[i].Length;
     }
 
-    public static bool SafeAccess(this char[][] input, int i, int j, out char c)
+    public static bool SafeAccess(this char[][] input, int y, int x, out char c)
     {
         c = default;
-        if (!input.ContainsCoordinates(i, j)) return false;
-        c = input[i][j];
+        if (!input.ContainsCoordinates(y, x)) return false;
+        c = input[y][x];
         return true;
 
     }
